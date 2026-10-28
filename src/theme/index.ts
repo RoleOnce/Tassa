@@ -1,0 +1,43 @@
+export const colors = {
+  background: '#F6F4F1',
+  surface: '#FFFFFF',
+  text: '#1D1B19',
+  textMuted: '#8B867F',
+  border: '#ECE8E2',
+  danger: '#D9534F',
+  overlay: 'rgba(29, 27, 25, 0.4)',
+} as const;
+
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  xxl: 32,
+} as const;
+
+export const radius = {
+  sm: 10,
+  md: 16,
+  lg: 24,
+  pill: 999,
+} as const;
+
+export const typography = {
+  title: { fontSize: 30, fontWeight: '700', letterSpacing: -0.5, color: colors.text },
+  heading: { fontSize: 18, fontWeight: '600', color: colors.text },
+  body: { fontSize: 16, fontWeight: '400', color: colors.text },
+  bodyStrong: { fontSize: 16, fontWeight: '600', color: colors.text },
+  caption: { fontSize: 13, fontWeight: '500', color: colors.textMuted },
+} as const;
+
+export const shadow = {
+  card: {
+    shadowColor: '#000',
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+} as const;
