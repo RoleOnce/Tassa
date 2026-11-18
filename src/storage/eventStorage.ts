@@ -1,12 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ActiveSleep, DogEvent, EventType } from '../types';
+import { NO_DOG } from '../utils/dogs';
 
 /**
  * Lagringslager. All kod som rör persistens ligger här, så att AsyncStorage
  * senare kan bytas mot t.ex. expo-sqlite utan att resten av appen ändras.
  */
 const EVENTS_KEY = '@hundspar/v1/events';
-const ACTIVE_SLEEP_KEY = '@hundspar/v1/activeSleep';
+/** Gammal nyckel: en enda pågående sömn (före stöd för flera hundar). */
+const LEGACY_ACTIVE_SLEEP_KEY = '@hundspar/v1/activeSleep';
+/** Pågående sömn per hund. */
+const ACTIVE_SLEEPS_KEY = '@hundspar/v2/activeSleeps';
 
 const EVENT_TYPES = new Set<EventType>(['walk', 'poop', 'meal', 'sleep']);
 
@@ -18,14 +22,16 @@ function isValidEvent(value: unknown): value is DogEvent {
     typeof e.type === 'string' &&
     EVENT_TYPES.has(e.type) &&
     typeof e.timestamp === 'number' &&
-    (e.endTimestamp === undefined || typeof e.endTimestamp === 'number')
+    (e.endTimestamp === undefined || typeof e.endTimestamp === 'number') &&
+    (e.dogId === undefined || typeof e.dogId === 'string')
   );
 }
 
+/** Kastar om själva läsningen misslyckas (appen får då inte skriva över sparade data). Korrupt innehåll ger tom lista. */
 export async function loadEvents(): Promise<DogEvent[]> {
+  const raw = await AsyncStorage.getItem(EVENTS_KEY);
+  if (!raw) return [];
   try {
-    const raw = await AsyncStorage.getItem(EVENTS_KEY);
-    if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter(isValidEvent) : [];
   } catch {
@@ -41,21 +47,40 @@ export async function saveEvents(events: DogEvent[]): Promise<void> {
   }
 }
 
-export async function loadActiveSleep(): Promise<ActiveSleep | null> {
-  try {
-    const raw = await AsyncStorage.getItem(ACTIVE_SLEEP_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<ActiveSleep>;
-    return typeof parsed.startedAt === 'number' ? { startedAt: parsed.startedAt } : null;
-  } catch {
-    return null;
-  }
+function isActiveSleep(value: unknown): value is ActiveSleep {
+  return typeof value === 'object' && value !== null && typeof (value as ActiveSleep).startedAt === 'number';
 }
 
-export async function saveActiveSleep(active: ActiveSleep | null): Promise<void> {
+/** Pågående sömn per hund. Migrerar den gamla enda timern till "ingen hund" (kopplas till första hunden senare). */
+export async function loadActiveSleeps(): Promise<Record<string, ActiveSleep>> {
+  const [raw, legacyRaw] = await Promise.all([
+    AsyncStorage.getItem(ACTIVE_SLEEPS_KEY),
+    AsyncStorage.getItem(LEGACY_ACTIVE_SLEEP_KEY),
+  ]);
   try {
-    if (active) await AsyncStorage.setItem(ACTIVE_SLEEP_KEY, JSON.stringify(active));
-    else await AsyncStorage.removeItem(ACTIVE_SLEEP_KEY);
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      const result: Record<string, ActiveSleep> = {};
+      if (typeof parsed === 'object' && parsed !== null) {
+        for (const [key, value] of Object.entries(parsed)) {
+          if (isActiveSleep(value)) result[key] = { startedAt: value.startedAt };
+        }
+      }
+      return result;
+    }
+    if (legacyRaw) {
+      const legacy: unknown = JSON.parse(legacyRaw);
+      if (isActiveSleep(legacy)) return { [NO_DOG]: { startedAt: legacy.startedAt } };
+    }
+  } catch {
+    // trasig JSON → ingen pågående sömn
+  }
+  return {};
+}
+
+export async function saveActiveSleeps(sleeps: Record<string, ActiveSleep>): Promise<void> {
+  try {
+    await AsyncStorage.setItem(ACTIVE_SLEEPS_KEY, JSON.stringify(sleeps));
   } catch (error) {
     console.warn('Kunde inte spara sovtimer', error);
   }

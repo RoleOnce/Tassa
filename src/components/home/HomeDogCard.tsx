@@ -3,18 +3,20 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useDog } from '../../context/DogContext';
-import { colors, radius, shadow, spacing } from '../../theme';
+import { useEvents } from '../../context/EventsContext';
+import { accentColor, colors, radius, shadow, spacing } from '../../theme';
 import { isPuppy } from '../../utils/dogAge';
 import { getGuideState } from '../../utils/guide';
 import { DogAvatar } from '../dog/DogAvatar';
 
 /**
- * Kort på startsidan:
+ * Kort på startsidan för den valda hunden:
  *  - utan hundprofil: uppmaning att lägga till hund
  *  - för valp under ett år: veckans valpinformation
  */
 export function HomeDogCard({ now }: { now: number }) {
-  const { dog } = useDog();
+  const { selectedDog: dog } = useDog();
+  const { totalEventCount } = useEvents();
   const navigation = useNavigation<{ navigate: (screen: string) => void }>();
   const goToDog = () => navigation.navigate('Dog');
 
@@ -31,7 +33,11 @@ export function HomeDogCard({ now }: { now: number }) {
         </View>
         <View style={styles.texts}>
           <Text style={styles.title}>Lägg till din hund</Text>
-          <Text style={styles.subtitle}>Få veckovis valpinformation anpassad efter ras</Text>
+          <Text style={styles.subtitle}>
+            {totalEventCount > 0
+              ? 'Det du redan loggat kopplas till den första hunden du lägger till.'
+              : 'Få veckovis valpinformation anpassad efter ras.'}
+          </Text>
         </View>
         <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textMuted} />
       </Pressable>
@@ -48,7 +54,7 @@ export function HomeDogCard({ now }: { now: number }) {
       accessibilityLabel={`${dog.name} är nu ${guide.age.label}. Öppna valpguiden.`}
       style={({ pressed }: { pressed: boolean }) => [styles.card, pressed && styles.pressed]}
     >
-      <DogAvatar photoUri={dog.photoUri} size={52} />
+      <DogAvatar photoUri={dog.photoUri} size={52} accent={accentColor(dog.accent)} />
       <View style={styles.texts}>
         <Text style={styles.title}>
           {dog.name} är nu {guide.age.label}!

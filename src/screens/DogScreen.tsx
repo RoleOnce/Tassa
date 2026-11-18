@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useDog } from '../context/DogContext';
+import { useEvents } from '../context/EventsContext';
 import { useNow } from '../hooks/useNow';
 import { Button } from '../components/common/Button';
 import { EmptyState } from '../components/common/EmptyState';
@@ -9,18 +10,22 @@ import { ScreenContainer } from '../components/common/ScreenContainer';
 import { ScreenHeader } from '../components/common/ScreenHeader';
 import { DogFormModal } from '../components/dog/DogFormModal';
 import { DogHeaderCard } from '../components/dog/DogHeaderCard';
+import { DogSwitcher } from '../components/dog/DogSwitcher';
 import { GuideAccordion } from '../components/dog/GuideAccordion';
 import { GuideBody } from '../components/dog/GuideBody';
 import { SourcesSection } from '../components/dog/SourcesSection';
 import { colors, radius, shadow, spacing } from '../theme';
-import type { DogProfile } from '../types/dog';
+import type { DogDraft } from '../types/dog';
 import { getGuideState, personalizeCard } from '../utils/guide';
 
+type FormMode = 'closed' | 'new' | 'edit';
+
 export function DogScreen() {
-  const { dog, setDog, removeDog } = useDog();
+  const { dogs, selectedDog: dog, addDog, updateDog, removeDog } = useDog();
+  const { removeEventsForDog } = useEvents();
   // Uppdateras en gång i timmen så att kortet byts när en ny vecka börjar.
   const now = useNow(60 * 60 * 1000);
-  const [formOpen, setFormOpen] = useState(false);
+  const [formMode, setFormMode] = useState<FormMode>('closed');
 
   const guide = useMemo(() => (dog ? getGuideState(dog, now) : null), [dog, now]);
   const current = useMemo(
@@ -28,26 +33,32 @@ export function DogScreen() {
     [dog, guide],
   );
 
-  const handleSave = (next: DogProfile) => {
-    setDog(next);
-    setFormOpen(false);
+  const handleSave = (draft: DogDraft) => {
+    if (formMode === 'edit' && dog) updateDog(dog.id, draft);
+    else addDog(draft);
+    setFormMode('closed');
   };
 
   const handleDelete = () => {
-    removeDog();
-    setFormOpen(false);
+    if (!dog) return;
+    removeEventsForDog(dog.id);
+    removeDog(dog.id);
+    setFormMode('closed');
   };
+
+  const title = dogs.length > 1 ? 'Hundar' : dog ? dog.name : 'Min hund';
 
   return (
     <ScreenContainer>
       <ScreenHeader
-        title={dog ? dog.name : 'Min hund'}
+        title={title}
+        subtitle={dogs.length > 1 && dog ? dog.name : undefined}
         right={
           dog ? (
             <Pressable
-              onPress={() => setFormOpen(true)}
+              onPress={() => setFormMode('edit')}
               accessibilityRole="button"
-              accessibilityLabel="Redigera hundprofil"
+              accessibilityLabel={`Redigera ${dog.name}`}
               style={({ pressed }: { pressed: boolean }) => [styles.editButton, pressed && styles.pressed]}
             >
               <MaterialCommunityIcons name="pencil-outline" size={18} color={colors.text} />
@@ -57,6 +68,8 @@ export function DogScreen() {
         }
       />
 
+      <DogSwitcher alwaysShow />
+
       <ScrollView contentContainerStyle={styles.content}>
         {!dog ? (
           <View style={styles.empty}>
@@ -65,7 +78,7 @@ export function DogScreen() {
               title="Lägg till din hund"
               message="Spara namn, bild, födelsedatum och ras. För valpar får du veckovis information anpassad efter ålder och ras."
             />
-            <Button label="Lägg till hund" icon="plus" onPress={() => setFormOpen(true)} />
+            <Button label="Lägg till hund" icon="plus" onPress={() => setFormMode('new')} />
           </View>
         ) : (
           <>
@@ -101,18 +114,18 @@ export function DogScreen() {
       </ScrollView>
 
       <DogFormModal
-        visible={formOpen}
-        dog={dog}
-        onClose={() => setFormOpen(false)}
+        visible={formMode !== 'closed'}
+        dog={formMode === 'edit' ? dog : null}
+        onClose={() => setFormMode('closed')}
         onSave={handleSave}
-        onDelete={dog ? handleDelete : undefined}
+        onDelete={formMode === 'edit' ? handleDelete : undefined}
       />
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.lg },
+  content: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.xxl, gap: spacing.lg },
   empty: { gap: spacing.md },
   editButton: {
     flexDirection: 'row',

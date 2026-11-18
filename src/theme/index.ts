@@ -41,3 +41,11 @@ export const shadow = {
     elevation: 2,
   },
 } as const;
+
+/** Färger som hundarna tilldelas i ordning (växlare, ringar). Alla klarar vit text. */
+export const dogAccents = ['#3FA37A', '#6671D9', '#E8922F', '#C8504B', '#A8744A', '#2B8FA8'] as const;
+
+export function accentColor(index: number | undefined): string {
+  const i = index ?? 0;
+  return dogAccents[((i % dogAccents.length) + dogAccents.length) % dogAccents.length];
+}

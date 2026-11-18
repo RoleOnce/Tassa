@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GROUP_LABELS, SIZE_INFO, findBreed } from '../../data/breeds';
-import { colors, radius, shadow, spacing } from '../../theme';
+import { accentColor, colors, radius, shadow, spacing } from '../../theme';
 import { BREED_MIXED, BREED_OTHER, type DogProfile } from '../../types/dog';
 import { dateKeyToTimestamp, type DogAge } from '../../utils/dogAge';
 import { formatFullDate } from '../../utils/time';
@@ -50,7 +50,7 @@ export function DogHeaderCard({ dog, age }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.top}>
-        <DogAvatar photoUri={dog.photoUri} size={88} />
+        <DogAvatar photoUri={dog.photoUri} size={88} accent={accentColor(dog.accent)} />
         <View style={styles.texts}>
           <Text style={styles.name} numberOfLines={1}>
             {dog.name}

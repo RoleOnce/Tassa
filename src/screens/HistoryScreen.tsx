@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, SectionList, StyleSheet, Text } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useDog } from '../context/DogContext';
 import { useEvents } from '../context/EventsContext';
 import { EmptyState } from '../components/common/EmptyState';
 import { ScreenContainer } from '../components/common/ScreenContainer';
 import { ScreenHeader } from '../components/common/ScreenHeader';
+import { DogSwitcher } from '../components/dog/DogSwitcher';
 import { DayHeader } from '../components/history/DayHeader';
 import { EventFormModal } from '../components/history/EventFormModal';
 import { EventRow } from '../components/history/EventRow';
@@ -19,6 +21,8 @@ interface EditorState {
 
 export function HistoryScreen() {
   const { events, addEvent, updateEvent, removeEvent } = useEvents();
+  const { dogs, selectedDog } = useDog();
+  const dogPrefix = dogs.length > 1 && selectedDog ? `${selectedDog.name} · ` : '';
   const [editor, setEditor] = useState<EditorState>({ visible: false, event: null });
   const sections = useMemo(() => groupEventsByDay(events), [events]);
 
@@ -41,7 +45,7 @@ export function HistoryScreen() {
     <ScreenContainer>
       <ScreenHeader
         title="Historik"
-        subtitle={events.length > 0 ? 'Tryck på en post för att redigera' : undefined}
+        subtitle={events.length > 0 ? `${dogPrefix}Tryck på en post för att redigera` : dogPrefix ? selectedDog?.name : undefined}
         right={
           <Pressable
             onPress={openNew}
@@ -55,6 +59,8 @@ export function HistoryScreen() {
         }
       />
 
+      <DogSwitcher />
+
       <SectionList
         sections={sections}
         keyExtractor={(event) => event.id}
@@ -65,7 +71,7 @@ export function HistoryScreen() {
         ListEmptyComponent={
           <EmptyState
             icon="history"
-            title="Ingen historik än"
+            title={dogPrefix ? `Ingen historik för ${selectedDog?.name} än` : 'Ingen historik än'}
             message="Registrera en händelse på startsidan, eller lägg till en manuellt med knappen ovan."
           />
         }

@@ -3,6 +3,7 @@ import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { IconName } from '../constants/eventMeta';
+import { useDog } from '../context/DogContext';
 import { HistoryScreen } from '../screens/HistoryScreen';
 import { DogScreen } from '../screens/DogScreen';
 import { HomeScreen } from '../screens/HomeScreen';
@@ -38,6 +39,8 @@ const navigationTheme: Theme = {
 };
 
 export function TabNavigator() {
+  const { dogs } = useDog();
+  const dogTabLabel = dogs.length > 1 ? 'Hundar' : 'Hund';
   return (
     <NavigationContainer theme={navigationTheme}>
       <Tab.Navigator
@@ -55,7 +58,7 @@ export function TabNavigator() {
         <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Hem', tabBarLabel: 'Hem' }} />
         <Tab.Screen name="History" component={HistoryScreen} options={{ title: 'Historik', tabBarLabel: 'Historik' }} />
         <Tab.Screen name="Patterns" component={PatternsScreen} options={{ title: 'Mönster', tabBarLabel: 'Mönster' }} />
-        <Tab.Screen name="Dog" component={DogScreen} options={{ title: 'Hund', tabBarLabel: 'Hund' }} />
+        <Tab.Screen name="Dog" component={DogScreen} options={{ title: dogTabLabel, tabBarLabel: dogTabLabel }} />
       </Tab.Navigator>
     </NavigationContainer>
   );

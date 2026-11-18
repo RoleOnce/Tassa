@@ -23,7 +23,15 @@ import {
   findBreed,
 } from '../../data/breeds';
 import { colors, radius, spacing } from '../../theme';
-import { BREED_MIXED, BREED_OTHER, type BreedGroup, type DogProfile, type Sex, type SizeGroup } from '../../types/dog';
+import {
+  BREED_MIXED,
+  BREED_OTHER,
+  type BreedGroup,
+  type DogDraft,
+  type DogProfile,
+  type Sex,
+  type SizeGroup,
+} from '../../types/dog';
 import { calendarDaysBetween, parseDateKey } from '../../utils/dogAge';
 import { pickDogPhoto } from '../../utils/photo';
 import { BreedPickerModal, type BreedChoice } from './BreedPickerModal';
@@ -35,7 +43,7 @@ interface Props {
   /** Hunden som redigeras. null = ny hund. */
   dog: DogProfile | null;
   onClose: () => void;
-  onSave: (dog: DogProfile) => void;
+  onSave: (draft: DogDraft) => void;
   onDelete?: () => void;
 }
 
@@ -147,7 +155,7 @@ const trimmedOrUndefined = (text: string): string | undefined => {
   return t === '' ? undefined : t;
 };
 
-function buildDog(form: FormState): DogProfile {
+function buildDog(form: FormState): DogDraft {
   const weight = form.weight.trim() === '' ? undefined : parseWeight(form.weight) ?? undefined;
   return {
     name: form.name.trim(),
@@ -244,8 +252,8 @@ export function DogFormModal({ visible, dog, onClose, onSave, onDelete }: Props)
   const handleDelete = () => {
     if (!onDelete) return;
     Alert.alert(
-      'Ta bort hundprofilen?',
-      'Profilen tas bort. Det du registrerat i historiken (mat, rastning, sömn) finns kvar.',
+      `Ta bort ${dog?.name ?? 'hunden'}?`,
+      `Profilen och all historik för ${dog?.name ?? 'hunden'} (mat, rastning, sömn) tas bort. Det går inte att ångra.`,
       [
         { text: 'Avbryt', style: 'cancel' },
         { text: 'Ta bort', style: 'destructive', onPress: onDelete },
@@ -477,7 +485,7 @@ export function DogFormModal({ visible, dog, onClose, onSave, onDelete }: Props)
             <View style={styles.actions}>
               <Button label="Spara" onPress={handleSave} />
               {dog && onDelete ? (
-                <Button label="Ta bort hundprofilen" variant="danger" icon="trash-can-outline" onPress={handleDelete} />
+                <Button label="Ta bort hunden och historiken" variant="danger" icon="trash-can-outline" onPress={handleDelete} />
               ) : null}
             </View>
           </ScrollView>

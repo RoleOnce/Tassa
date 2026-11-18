@@ -22,6 +22,9 @@ export const BREED_MIXED = 'mixed';
 export const BREED_OTHER = 'other';
 
 export interface DogProfile {
+  id: string;
+  /** Index i färgpaletten (theme.dogAccents) – hundens färg i växlaren. */
+  accent: number;
   name: string;
   /** Bilden som data-URI (liten, JPEG). */
   photoUri?: string;
@@ -45,3 +48,6 @@ export interface DogProfile {
   insurance?: string;
   notes?: string;
 }
+
+/** Uppgifter som fylls i i formuläret – id och färg sätts när hunden sparas. */
+export type DogDraft = Omit<DogProfile, 'id' | 'accent'>;

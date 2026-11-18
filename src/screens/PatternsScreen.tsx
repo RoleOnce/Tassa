@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useDog } from '../context/DogContext';
 import { useEvents } from '../context/EventsContext';
 import { EmptyState } from '../components/common/EmptyState';
 import { ScreenContainer } from '../components/common/ScreenContainer';
 import { ScreenHeader } from '../components/common/ScreenHeader';
+import { DogSwitcher } from '../components/dog/DogSwitcher';
 import { CategorySection } from '../components/patterns/CategorySection';
 import { InsightRow } from '../components/patterns/InsightRow';
 import { SleepSection } from '../components/patterns/SleepSection';
@@ -13,17 +15,22 @@ import { buildInsights } from '../utils/insights';
 
 export function PatternsScreen() {
   const { events } = useEvents();
+  const { dogs, selectedDog } = useDog();
+  const dogPrefix = dogs.length > 1 && selectedDog ? `${selectedDog.name} · ` : '';
   const analysis = useMemo(() => analyzePatterns(events, Date.now()), [events]);
   const insights = useMemo(() => buildInsights(analysis), [analysis]);
 
   const days = analysis.trackedDayCount;
   const subtitle = analysis.hasData
-    ? `Baserat på ${days} ${days === 1 ? 'dag' : 'dagar'} med data`
-    : undefined;
+    ? `${dogPrefix}Baserat på ${days} ${days === 1 ? 'dag' : 'dagar'} med data`
+    : dogPrefix
+      ? selectedDog?.name
+      : undefined;
 
   return (
     <ScreenContainer>
       <ScreenHeader title="Mönster" subtitle={subtitle} />
+      <DogSwitcher />
       <ScrollView contentContainerStyle={styles.content}>
         {!analysis.hasData ? (
           <EmptyState

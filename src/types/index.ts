@@ -2,6 +2,8 @@ export type EventType = 'walk' | 'poop' | 'meal' | 'sleep';
 
 export interface DogEvent {
   id: string;
+  /** Vilken hund händelsen gäller. Saknas på äldre poster (från innan flera hundar stöddes). */
+  dogId?: string;
   type: EventType;
   /** Tidpunkt (ms sedan epoch). För sömn: starttid. */
   timestamp: number;

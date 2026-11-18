@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { EVENT_META } from '../constants/eventMeta';
+import { useDog } from '../context/DogContext';
 import { useEvents } from '../context/EventsContext';
 import { useNow } from '../hooks/useNow';
 import { ScreenContainer } from '../components/common/ScreenContainer';
 import { ScreenHeader } from '../components/common/ScreenHeader';
+import { DogSwitcher } from '../components/dog/DogSwitcher';
 import { ActionButton } from '../components/home/ActionButton';
 import { FeedbackBar } from '../components/home/FeedbackBar';
 import { HomeDogCard } from '../components/home/HomeDogCard';
@@ -34,6 +36,9 @@ function buildSubtitle(type: EventType, summary: TypeSummary, now: number): stri
 
 export function HomeScreen() {
   const { events, activeSleep, logNow, toggleSleep, cancelSleep, removeEvent } = useEvents();
+  const { dogs, selectedDog } = useDog();
+  // Med flera hundar visas vilken hund en registrering gällde, så att man ser att rätt hund valts.
+  const dogSuffix = dogs.length > 1 && selectedDog ? ` · ${selectedDog.name}` : '';
   const now = useNow(activeSleep ? 1000 : 30_000);
   const summary = useMemo(() => summarizeByType(events, now), [events, now]);
 
@@ -57,15 +62,17 @@ export function HomeScreen() {
     if (type === 'sleep') {
       const saved = toggleSleep();
       if (saved?.endTimestamp !== undefined) {
-        showFeedback({ message: `Sömn sparad · ${formatDuration(saved.endTimestamp - saved.timestamp)}` });
+        showFeedback({
+          message: `Sömn sparad · ${formatDuration(saved.endTimestamp - saved.timestamp)}${dogSuffix}`,
+        });
       } else {
-        showFeedback({ message: 'Sovtimer startad' });
+        showFeedback({ message: `Sovtimer startad${dogSuffix}` });
       }
       return;
     }
     const saved = logNow(type);
     showFeedback({
-      message: `${EVENT_META[type].label} sparad ${formatClock(saved.timestamp)}`,
+      message: `${EVENT_META[type].label} sparad ${formatClock(saved.timestamp)}${dogSuffix}`,
       undoId: saved.id,
     });
   };
@@ -93,6 +100,7 @@ export function HomeScreen() {
     <ScreenContainer>
       <ScrollView contentContainerStyle={styles.content}>
         <ScreenHeader title="Idag" subtitle={formatLongDate(now)} />
+        <DogSwitcher />
         <View style={styles.body}>
           <HomeDogCard now={now} />
           {activeSleep ? <SleepBanner startedAt={activeSleep.startedAt} onCancel={handleCancelSleep} /> : null}
@@ -129,7 +137,7 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingBottom: spacing.xxl },
-  body: { paddingHorizontal: spacing.xl },
+  body: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   feedbackSlot: { minHeight: 52, marginTop: spacing.lg, justifyContent: 'center' },
 });
