@@ -91,6 +91,12 @@ export function formatLongDate(ts: number): string {
   return `${capitalize(WEEKDAYS[d.getDay()])} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
+/** "12 september 2026" */
+export function formatFullDate(ts: number): string {
+  const d = new Date(ts);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
 /** "mån 19 okt" */
 export function formatShortDate(ts: number): string {
   const d = new Date(ts);

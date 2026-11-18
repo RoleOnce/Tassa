@@ -4,6 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { IconName } from '../constants/eventMeta';
 import { HistoryScreen } from '../screens/HistoryScreen';
+import { DogScreen } from '../screens/DogScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { PatternsScreen } from '../screens/PatternsScreen';
 import { colors } from '../theme';
@@ -12,6 +13,7 @@ type TabParamList = {
   Home: undefined;
   History: undefined;
   Patterns: undefined;
+  Dog: undefined;
 };
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -20,6 +22,7 @@ const TAB_ICONS: Record<keyof TabParamList, IconName> = {
   Home: 'paw',
   History: 'history',
   Patterns: 'chart-line',
+  Dog: 'dog',
 };
 
 const navigationTheme: Theme = {
@@ -52,6 +55,7 @@ export function TabNavigator() {
         <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Hem', tabBarLabel: 'Hem' }} />
         <Tab.Screen name="History" component={HistoryScreen} options={{ title: 'Historik', tabBarLabel: 'Historik' }} />
         <Tab.Screen name="Patterns" component={PatternsScreen} options={{ title: 'Mönster', tabBarLabel: 'Mönster' }} />
+        <Tab.Screen name="Dog" component={DogScreen} options={{ title: 'Hund', tabBarLabel: 'Hund' }} />
       </Tab.Navigator>
     </NavigationContainer>
   );

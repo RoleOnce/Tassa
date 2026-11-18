@@ -7,6 +7,7 @@ import { ScreenContainer } from '../components/common/ScreenContainer';
 import { ScreenHeader } from '../components/common/ScreenHeader';
 import { ActionButton } from '../components/home/ActionButton';
 import { FeedbackBar } from '../components/home/FeedbackBar';
+import { HomeDogCard } from '../components/home/HomeDogCard';
 import { SleepBanner } from '../components/home/SleepBanner';
 import { spacing } from '../theme';
 import type { EventType } from '../types';
@@ -93,6 +94,7 @@ export function HomeScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <ScreenHeader title="Idag" subtitle={formatLongDate(now)} />
         <View style={styles.body}>
+          <HomeDogCard now={now} />
           {activeSleep ? <SleepBanner startedAt={activeSleep.startedAt} onCancel={handleCancelSleep} /> : null}
 
           <View style={styles.grid}>
