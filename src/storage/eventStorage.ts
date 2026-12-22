@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { ActiveSleep, DogEvent, EventType } from '../types';
+import { NOTE_MAX_LENGTH, type ActiveSleep, type DogEvent, type EventType } from '../types';
 import { NO_DOG } from '../utils/dogs';
 
 /**
@@ -12,7 +12,10 @@ const LEGACY_ACTIVE_SLEEP_KEY = '@hundspar/v1/activeSleep';
 /** Pågående sömn per hund. */
 const ACTIVE_SLEEPS_KEY = '@hundspar/v2/activeSleeps';
 
-const EVENT_TYPES = new Set<EventType>(['walk', 'poop', 'meal', 'sleep']);
+/** Pågående promenad per hund. */
+const ACTIVE_STROLLS_KEY = '@hundspar/v1/activeStrolls';
+
+const EVENT_TYPES = new Set<EventType>(['walk', 'poop', 'meal', 'stroll', 'sleep']);
 
 function isValidEvent(value: unknown): value is DogEvent {
   if (typeof value !== 'object' || value === null) return false;
@@ -23,7 +26,8 @@ function isValidEvent(value: unknown): value is DogEvent {
     EVENT_TYPES.has(e.type) &&
     typeof e.timestamp === 'number' &&
     (e.endTimestamp === undefined || typeof e.endTimestamp === 'number') &&
-    (e.dogId === undefined || typeof e.dogId === 'string')
+    (e.dogId === undefined || typeof e.dogId === 'string') &&
+    (e.note === undefined || typeof e.note === 'string')
   );
 }
 
@@ -33,7 +37,9 @@ export async function loadEvents(): Promise<DogEvent[]> {
   if (!raw) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isValidEvent) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter(isValidEvent).map((e) => (e.note ? { ...e, note: e.note.slice(0, NOTE_MAX_LENGTH) } : e))
+      : [];
   } catch {
     return [];
   }
@@ -83,5 +89,31 @@ export async function saveActiveSleeps(sleeps: Record<string, ActiveSleep>): Pro
     await AsyncStorage.setItem(ACTIVE_SLEEPS_KEY, JSON.stringify(sleeps));
   } catch (error) {
     console.warn('Kunde inte spara sovtimer', error);
+  }
+}
+
+/** Pågående promenad per hund. Kastar om läsningen misslyckas; trasig JSON ger inga pågående promenader. */
+export async function loadActiveStrolls(): Promise<Record<string, ActiveSleep>> {
+  const raw = await AsyncStorage.getItem(ACTIVE_STROLLS_KEY);
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    const result: Record<string, ActiveSleep> = {};
+    if (typeof parsed === 'object' && parsed !== null) {
+      for (const [key, value] of Object.entries(parsed)) {
+        if (isActiveSleep(value)) result[key] = { startedAt: value.startedAt };
+      }
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+export async function saveActiveStrolls(strolls: Record<string, ActiveSleep>): Promise<void> {
+  try {
+    await AsyncStorage.setItem(ACTIVE_STROLLS_KEY, JSON.stringify(strolls));
+  } catch (error) {
+    console.warn('Kunde inte spara promenadtimer', error);
   }
 }

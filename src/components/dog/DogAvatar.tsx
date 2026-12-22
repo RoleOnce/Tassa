@@ -2,6 +2,8 @@ import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { EVENT_META } from '../../constants/eventMeta';
+import { useStyles } from '../../context/ThemeContext';
+import type { Theme } from '../../theme';
 
 interface Props {
   photoUri?: string;
@@ -12,6 +14,7 @@ interface Props {
 
 /** Rund profilbild; paw-ikon om bild saknas. */
 export function DogAvatar({ photoUri, size = 72, accent }: Props) {
+  const styles = useStyles(makeStyles);
   const box = { width: size, height: size, borderRadius: size / 2 };
   if (photoUri) {
     return <Image source={{ uri: photoUri }} style={[styles.image, box]} accessibilityLabel="Bild på hunden" />;
@@ -26,10 +29,11 @@ export function DogAvatar({ photoUri, size = 72, accent }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  image: { backgroundColor: EVENT_META.walk.tint },
+const makeStyles = ({ tint }: Theme) =>
+  StyleSheet.create({
+  image: { backgroundColor: tint(EVENT_META.walk) },
   placeholder: {
-    backgroundColor: EVENT_META.walk.tint,
+    backgroundColor: tint(EVENT_META.walk),
     alignItems: 'center',
     justifyContent: 'center',
   },

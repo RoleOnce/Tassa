@@ -8,7 +8,8 @@ import { DogFormModal } from '../components/dog/DogFormModal';
 import type { IconName } from '../constants/eventMeta';
 import { EVENT_META } from '../constants/eventMeta';
 import { useDog } from '../context/DogContext';
-import { colors, spacing, typography } from '../theme';
+import { spacing, type Theme } from '../theme';
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 interface Page {
   icon: IconName;
@@ -31,7 +32,7 @@ const PAGES: Page[] = [
     color: EVENT_META.meal.color,
     tint: EVENT_META.meal.tint,
     title: 'Logga med ett tryck',
-    text: 'Rastning, bajs, mat och sömn sparas med ett enda tryck. Glömde du? Lägg till i efterhand.',
+    text: 'Rastning, bajs, mat och sömn sparas med ett enda tryck, och promenader mäts med en timer. Glömde du? Lägg till i efterhand.',
   },
   {
     icon: 'chart-line',
@@ -53,6 +54,8 @@ const LAST = PAGES.length - 1;
 
 /** Snabb introduktion för nya användare, avslutad med att registrera hunden. */
 export function OnboardingScreen() {
+  const styles = useStyles(makeStyles);
+  const { tint } = useTheme();
   const { addDog, completeOnboarding } = useDog();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -94,7 +97,7 @@ export function OnboardingScreen() {
       >
         {PAGES.map((p) => (
           <View key={p.title} style={[styles.page, { width }]}>
-            <View style={[styles.iconCircle, { backgroundColor: p.tint }]}>
+            <View style={[styles.iconCircle, { backgroundColor: tint({ color: p.color, tint: p.tint }) }]}>
               <MaterialCommunityIcons name={p.icon} size={72} color={p.color} />
             </View>
             <Text style={styles.title}>{p.title}</Text>
@@ -135,7 +138,8 @@ export function OnboardingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, typography }: Theme) =>
+  StyleSheet.create({
   topBar: { height: 44, alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: spacing.xl },
   skip: { fontSize: 16, fontWeight: '600', color: colors.textMuted },
   pager: { flex: 1 },

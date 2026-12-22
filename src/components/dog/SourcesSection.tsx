@@ -1,10 +1,12 @@
 import React from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DISCLAIMER, SOURCES } from '../../data/puppyGuide';
-import { colors, spacing } from '../../theme';
+import { spacing, type Theme } from '../../theme';
+import { useStyles } from '../../context/ThemeContext';
 
 /** Förbehåll och källor för valpguiden. */
 export function SourcesSection() {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.container}>
       <Text style={styles.disclaimer}>{DISCLAIMER}</Text>
@@ -24,7 +26,8 @@ export function SourcesSection() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   container: { gap: spacing.sm, paddingTop: spacing.sm },
   disclaimer: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
   heading: { fontSize: 13, fontWeight: '700', color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.6, marginTop: spacing.sm },

@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
+import { useStyles } from '../../context/ThemeContext';
 
 export interface ChipItem {
   key: string;
@@ -18,6 +19,7 @@ interface Props {
 
 /** Rad med "piller", t.ex. typiska klockslag eller tidsfönster. */
 export function Chips({ items, color, tint, emptyText }: Props) {
+  const styles = useStyles(makeStyles);
   if (items.length === 0) return <Text style={styles.empty}>{emptyText}</Text>;
   return (
     <View style={styles.row}>
@@ -31,7 +33,8 @@ export function Chips({ items, color, tint, emptyText }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     flexDirection: 'row',

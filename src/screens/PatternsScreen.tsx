@@ -9,11 +9,14 @@ import { DogSwitcher } from '../components/dog/DogSwitcher';
 import { CategorySection } from '../components/patterns/CategorySection';
 import { InsightRow } from '../components/patterns/InsightRow';
 import { SleepSection } from '../components/patterns/SleepSection';
-import { colors, spacing } from '../theme';
+import { StrollSection } from '../components/patterns/StrollSection';
+import { spacing, type Theme } from '../theme';
 import { POINT_CATEGORIES, analyzePatterns } from '../utils/analytics';
 import { buildInsights } from '../utils/insights';
+import { useStyles } from '../context/ThemeContext';
 
 export function PatternsScreen() {
+  const styles = useStyles(makeStyles);
   const { events } = useEvents();
   const { dogs, selectedDog } = useDog();
   const dogPrefix = dogs.length > 1 && selectedDog ? `${selectedDog.name} · ` : '';
@@ -36,7 +39,7 @@ export function PatternsScreen() {
           <EmptyState
             icon="chart-line"
             title="Inga mönster än"
-            message="Registrera hundens rastningar, mat och sömn en stund så dyker rutinerna upp här."
+            message="Registrera hundens rastningar, promenader, mat och sömn en stund så dyker rutinerna upp här."
           />
         ) : (
           <>
@@ -52,6 +55,7 @@ export function PatternsScreen() {
             {POINT_CATEGORIES.map((type) => (
               <CategorySection key={type} type={type} stats={analysis.categories[type]} />
             ))}
+            {analysis.stroll.total > 0 ? <StrollSection stats={analysis.stroll} /> : null}
             <SleepSection stats={analysis.sleep} />
 
             {days < 3 ? (
@@ -66,7 +70,8 @@ export function PatternsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   content: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.lg },
   section: { gap: spacing.sm },
   sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.text, marginBottom: spacing.xs },

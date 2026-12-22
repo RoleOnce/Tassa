@@ -4,10 +4,11 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useDog } from '../../context/DogContext';
 import { useEvents } from '../../context/EventsContext';
-import { accentColor, colors, radius, shadow, spacing } from '../../theme';
+import { accentColor, radius, spacing, type Theme } from '../../theme';
 import { isPuppy } from '../../utils/dogAge';
 import { getGuideState } from '../../utils/guide';
 import { DogAvatar } from '../dog/DogAvatar';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 /**
  * Kort på startsidan för den valda hunden:
@@ -15,6 +16,8 @@ import { DogAvatar } from '../dog/DogAvatar';
  *  - för valp under ett år: veckans valpinformation
  */
 export function HomeDogCard({ now }: { now: number }) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const { selectedDog: dog } = useDog();
   const { totalEventCount } = useEvents();
   const navigation = useNavigation<{ navigate: (screen: string) => void }>();
@@ -68,7 +71,8 @@ export function HomeDogCard({ now }: { now: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',

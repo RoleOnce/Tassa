@@ -1,6 +1,7 @@
 import React, { type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, typography } from '../../theme';
+import { spacing, type Theme } from '../../theme';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 interface Props {
   title: string;
@@ -9,6 +10,8 @@ interface Props {
 }
 
 export function ScreenHeader({ title, subtitle, right }: Props) {
+  const { typography } = useTheme();
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.container}>
       <View style={styles.texts}>
@@ -20,7 +23,8 @@ export function ScreenHeader({ title, subtitle, right }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',

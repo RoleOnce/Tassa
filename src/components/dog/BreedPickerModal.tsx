@@ -3,8 +3,9 @@ import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'r
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GROUP_LABELS, SIZE_INFO, searchBreeds, type Breed } from '../../data/breeds';
-import { colors, radius, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
 import { BREED_MIXED, BREED_OTHER } from '../../types/dog';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 export type BreedChoice =
   | { kind: 'breed'; breed: Breed }
@@ -31,6 +32,8 @@ const SPECIAL_ROWS: Row[] = [
 ];
 
 export function BreedPickerModal({ visible, selectedId, onClose, onSelect }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
 
@@ -101,7 +104,8 @@ export function BreedPickerModal({ visible, selectedId, onClose, onSelect }: Pro
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',

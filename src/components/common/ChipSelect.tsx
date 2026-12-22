@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
+import { useStyles } from '../../context/ThemeContext';
 
 export interface ChipOption<T extends string> {
   value: T;
@@ -17,6 +18,7 @@ interface Props<T extends string> {
 
 /** Radval i form av "piller". */
 export function ChipSelect<T extends string>({ options, value, onChange, allowClear = false }: Props<T>) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.row} accessibilityRole="radiogroup">
       {options.map((option) => {
@@ -38,7 +40,8 @@ export function ChipSelect<T extends string>({ options, value, onChange, allowCl
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     paddingVertical: 10,
@@ -48,5 +51,5 @@ const styles = StyleSheet.create({
   },
   chipSelected: { backgroundColor: colors.text },
   label: { fontSize: 15, fontWeight: '600', color: colors.text },
-  labelSelected: { color: '#FFFFFF' },
+  labelSelected: { color: colors.inverse },
 });

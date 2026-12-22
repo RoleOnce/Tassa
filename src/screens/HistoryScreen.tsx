@@ -10,9 +10,10 @@ import { DogSwitcher } from '../components/dog/DogSwitcher';
 import { DayHeader } from '../components/history/DayHeader';
 import { EventFormModal } from '../components/history/EventFormModal';
 import { EventRow } from '../components/history/EventRow';
-import { colors, radius, spacing } from '../theme';
+import { radius, spacing, type Theme } from '../theme';
 import type { DogEvent, EventDraft } from '../types';
 import { groupEventsByDay } from '../utils/grouping';
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 interface EditorState {
   visible: boolean;
@@ -20,6 +21,8 @@ interface EditorState {
 }
 
 export function HistoryScreen() {
+  const styles = useStyles(makeStyles);
+  const { colors } = useTheme();
   const { events, addEvent, updateEvent, removeEvent } = useEvents();
   const { dogs, selectedDog } = useDog();
   const dogPrefix = dogs.length > 1 && selectedDog ? `${selectedDog.name} · ` : '';
@@ -53,7 +56,7 @@ export function HistoryScreen() {
             accessibilityLabel="Lägg till händelse manuellt"
             style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
           >
-            <MaterialCommunityIcons name="plus" size={20} color="#FFFFFF" />
+            <MaterialCommunityIcons name="plus" size={20} color={colors.inverse} />
             <Text style={styles.addLabel}>Lägg till</Text>
           </Pressable>
         }
@@ -88,7 +91,8 @@ export function HistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   list: { paddingHorizontal: spacing.xl, paddingBottom: spacing.xxl },
   addButton: {
     flexDirection: 'row',
@@ -100,6 +104,6 @@ const styles = StyleSheet.create({
     paddingRight: 16,
     borderRadius: radius.pill,
   },
-  addLabel: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
+  addLabel: { color: colors.inverse, fontSize: 15, fontWeight: '600' },
   pressed: { opacity: 0.75 },
 });

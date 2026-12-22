@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, radius, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
 import { parseDateKey } from '../../utils/dogAge';
 import { pad2 } from '../../utils/time';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 export type DateStatus = 'empty' | 'invalid' | 'valid';
 
@@ -18,6 +19,8 @@ const digitsOnly = (text: string, maxLength: number): string => text.replace(/\D
 
 /** Datumfält med dag, månad och år. Kräver inga externa bibliotek. */
 export function DateField({ label, initialValue, onChange }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const initial = initialValue.split('-');
   const [year, setYear] = useState(initial[0] ?? '');
   const [month, setMonth] = useState(initial[1] ? String(Number(initial[1])) : '');
@@ -83,7 +86,8 @@ export function DateField({ label, initialValue, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   input: {
     height: 48,

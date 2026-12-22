@@ -2,7 +2,8 @@ import React, { type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { IconName } from '../../constants/eventMeta';
-import { colors, radius, shadow, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
+import { useStyles } from '../../context/ThemeContext';
 
 interface Props {
   title: string;
@@ -14,6 +15,7 @@ interface Props {
 
 /** Vitt kort med rubrik och ikon – används för varje kategori på mönstersidan. */
 export function SectionCard({ title, icon, color, tint, children }: Props) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.card}>
       <View style={styles.header}>
@@ -27,7 +29,8 @@ export function SectionCard({ title, icon, color, tint, children }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,

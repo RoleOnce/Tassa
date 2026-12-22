@@ -22,7 +22,7 @@ import {
   SIZE_ORDER,
   findBreed,
 } from '../../data/breeds';
-import { colors, radius, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
 import {
   BREED_MIXED,
   BREED_OTHER,
@@ -37,6 +37,7 @@ import { pickDogPhoto } from '../../utils/photo';
 import { BreedPickerModal, type BreedChoice } from './BreedPickerModal';
 import { DateField, type DateStatus } from './DateField';
 import { DogAvatar } from './DogAvatar';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 interface Props {
   visible: boolean;
@@ -179,6 +180,8 @@ function buildDog(form: FormState): DogDraft {
 }
 
 export function DogFormModal({ visible, dog, onClose, onSave, onDelete }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [formKey, setFormKey] = useState(0);
@@ -502,7 +505,8 @@ export function DogFormModal({ visible, dog, onClose, onSave, onDelete }: Props)
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   flex: { flex: 1 },
   container: { flex: 1, backgroundColor: colors.surface },
   header: {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
+import { useStyles } from '../../context/ThemeContext';
 
 interface Props {
   label: string;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function StatTile({ label, value }: Props) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.tile}>
       <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
@@ -18,7 +20,8 @@ export function StatTile({ label, value }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   tile: {
     flex: 1,
     backgroundColor: colors.background,

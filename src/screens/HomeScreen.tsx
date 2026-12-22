@@ -10,13 +10,34 @@ import { DogSwitcher } from '../components/dog/DogSwitcher';
 import { ActionButton } from '../components/home/ActionButton';
 import { FeedbackBar } from '../components/home/FeedbackBar';
 import { HomeDogCard } from '../components/home/HomeDogCard';
-import { SleepBanner } from '../components/home/SleepBanner';
-import { spacing } from '../theme';
-import type { EventType } from '../types';
+import { TimerBanner } from '../components/home/TimerBanner';
+import { spacing, type Theme } from '../theme';
+import { isTimerType, type EventType, type TimerType } from '../types';
 import { summarizeByType, type TypeSummary } from '../utils/summary';
 import { formatClock, formatDuration, formatLastSeen, formatLongDate, formatTimer } from '../utils/time';
+import { useStyles } from '../context/ThemeContext';
 
-const ACTION_ORDER: EventType[] = ['walk', 'poop', 'meal', 'sleep'];
+const ACTION_ORDER: EventType[] = ['walk', 'poop', 'meal', 'stroll', 'sleep'];
+
+/** Texter för de två timerknapparna. */
+const TIMER_TEXT: Record<TimerType, { running: string; hint: string; started: string; saved: string; cancelTitle: string; cancelConfirm: string }> = {
+  sleep: {
+    running: 'Sover…',
+    hint: 'Tryck för att vakna',
+    started: 'Sovtimer startad',
+    saved: 'Sömn sparad',
+    cancelTitle: 'Avbryt sömn?',
+    cancelConfirm: 'Avbryt sömn',
+  },
+  stroll: {
+    running: 'På promenad…',
+    hint: 'Tryck för att avsluta',
+    started: 'Promenad startad',
+    saved: 'Promenad sparad',
+    cancelTitle: 'Avbryt promenad?',
+    cancelConfirm: 'Avbryt promenad',
+  },
+};
 const FEEDBACK_MS = 5000;
 
 interface Feedback {
@@ -27,6 +48,9 @@ interface Feedback {
 function buildSubtitle(type: EventType, summary: TypeSummary, now: number): string {
   const lines: string[] = [];
   if (summary.todayCount > 0) lines.push(`${summary.todayCount} idag`);
+  if (type === 'stroll' && summary.todayDurationMs > 0) {
+    lines[lines.length - 1] = `${summary.todayCount} idag · ${formatDuration(summary.todayDurationMs)}`;
+  }
   if (summary.last) {
     const ts = summary.last.endTimestamp ?? summary.last.timestamp;
     lines.push(`${type === 'sleep' ? 'Vaknade' : 'Senast'} ${formatLastSeen(ts, now)}`);
@@ -35,11 +59,12 @@ function buildSubtitle(type: EventType, summary: TypeSummary, now: number): stri
 }
 
 export function HomeScreen() {
-  const { events, activeSleep, logNow, toggleSleep, cancelSleep, removeEvent } = useEvents();
+  const styles = useStyles(makeStyles);
+  const { events, activeSleep, activeStroll, logNow, toggleTimer, cancelTimer, removeEvent } = useEvents();
   const { dogs, selectedDog } = useDog();
   // Med flera hundar visas vilken hund en registrering gällde, så att man ser att rätt hund valts.
   const dogSuffix = dogs.length > 1 && selectedDog ? ` · ${selectedDog.name}` : '';
-  const now = useNow(activeSleep ? 1000 : 30_000);
+  const now = useNow(activeSleep || activeStroll ? 1000 : 30_000);
   const summary = useMemo(() => summarizeByType(events, now), [events, now]);
 
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -59,14 +84,13 @@ export function HomeScreen() {
   );
 
   const handlePress = (type: EventType) => {
-    if (type === 'sleep') {
-      const saved = toggleSleep();
+    if (isTimerType(type)) {
+      const text = TIMER_TEXT[type];
+      const saved = toggleTimer(type);
       if (saved?.endTimestamp !== undefined) {
-        showFeedback({
-          message: `Sömn sparad · ${formatDuration(saved.endTimestamp - saved.timestamp)}${dogSuffix}`,
-        });
+        showFeedback({ message: `${text.saved} · ${formatDuration(saved.endTimestamp - saved.timestamp)}${dogSuffix}` });
       } else {
-        showFeedback({ message: `Sovtimer startad${dogSuffix}` });
+        showFeedback({ message: `${text.started}${dogSuffix}` });
       }
       return;
     }
@@ -82,14 +106,15 @@ export function HomeScreen() {
     setFeedback(null);
   };
 
-  const handleCancelSleep = () => {
-    Alert.alert('Avbryt sömn?', 'Ingen sömnperiod sparas.', [
+  const handleCancelTimer = (type: TimerType) => {
+    const text = TIMER_TEXT[type];
+    Alert.alert(text.cancelTitle, 'Inget sparas.', [
       { text: 'Fortsätt', style: 'cancel' },
       {
-        text: 'Avbryt sömn',
+        text: text.cancelConfirm,
         style: 'destructive',
         onPress: () => {
-          cancelSleep();
+          cancelTimer(type);
           setFeedback(null);
         },
       },
@@ -103,20 +128,27 @@ export function HomeScreen() {
         <DogSwitcher />
         <View style={styles.body}>
           <HomeDogCard now={now} />
-          {activeSleep ? <SleepBanner startedAt={activeSleep.startedAt} onCancel={handleCancelSleep} /> : null}
+          {activeStroll ? (
+            <TimerBanner type="stroll" startedAt={activeStroll.startedAt} onCancel={() => handleCancelTimer('stroll')} />
+          ) : null}
+          {activeSleep ? (
+            <TimerBanner type="sleep" startedAt={activeSleep.startedAt} onCancel={() => handleCancelTimer('sleep')} />
+          ) : null}
 
           <View style={styles.grid}>
             {ACTION_ORDER.map((type) => {
-              const isSleeping = type === 'sleep' && activeSleep !== null;
+              const active = type === 'sleep' ? activeSleep : type === 'stroll' ? activeStroll : null;
+              const running = isTimerType(type) && active !== null;
               return (
                 <ActionButton
                   key={type}
                   type={type}
-                  active={isSleeping}
-                  label={isSleeping ? 'Sover…' : undefined}
+                  active={running}
+                  wide={type === 'sleep'}
+                  label={running && isTimerType(type) ? TIMER_TEXT[type].running : undefined}
                   subtitle={
-                    isSleeping && activeSleep
-                      ? `${formatTimer(now - activeSleep.startedAt)}\nTryck för att vakna`
+                    running && active && isTimerType(type)
+                      ? `${formatTimer(now - active.startedAt)}\n${TIMER_TEXT[type].hint}`
                       : buildSubtitle(type, summary[type], now)
                   }
                   onPress={() => handlePress(type)}
@@ -135,7 +167,8 @@ export function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (_theme: Theme) =>
+  StyleSheet.create({
   content: { paddingBottom: spacing.xxl },
   body: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },

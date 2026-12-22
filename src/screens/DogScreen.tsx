@@ -14,13 +14,16 @@ import { DogSwitcher } from '../components/dog/DogSwitcher';
 import { GuideAccordion } from '../components/dog/GuideAccordion';
 import { GuideBody } from '../components/dog/GuideBody';
 import { SourcesSection } from '../components/dog/SourcesSection';
-import { colors, radius, shadow, spacing } from '../theme';
+import { radius, spacing, type Theme } from '../theme';
 import type { DogDraft } from '../types/dog';
 import { getGuideState, personalizeCard } from '../utils/guide';
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 type FormMode = 'closed' | 'new' | 'edit';
 
 export function DogScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const { dogs, selectedDog: dog, addDog, updateDog, removeDog } = useDog();
   const { removeEventsForDog } = useEvents();
   // Uppdateras en gång i timmen så att kortet byts när en ny vecka börjar.
@@ -124,7 +127,8 @@ export function DogScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
   content: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.xxl, gap: spacing.lg },
   empty: { gap: spacing.md },
   editButton: {

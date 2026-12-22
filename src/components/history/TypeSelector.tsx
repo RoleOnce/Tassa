@@ -2,8 +2,9 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { EVENT_META, EVENT_TYPES } from '../../constants/eventMeta';
-import { radius, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
 import type { EventType } from '../../types';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 interface Props {
   value: EventType;
@@ -11,6 +12,8 @@ interface Props {
 }
 
 export function TypeSelector({ value, onChange }: Props) {
+  const styles = useStyles(makeStyles);
+  const { tint } = useTheme();
   return (
     <View style={styles.container}>
       {EVENT_TYPES.map((type) => {
@@ -23,7 +26,7 @@ export function TypeSelector({ value, onChange }: Props) {
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             accessibilityLabel={meta.label}
-            style={[styles.chip, { backgroundColor: selected ? meta.color : meta.tint }]}
+            style={[styles.chip, { backgroundColor: selected ? meta.color : tint(meta) }]}
           >
             <MaterialCommunityIcons name={meta.icon} size={18} color={selected ? '#FFFFFF' : meta.color} />
             <Text style={[styles.label, { color: selected ? '#FFFFFF' : meta.color }]}>{meta.label}</Text>
@@ -34,7 +37,8 @@ export function TypeSelector({ value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (_theme: Theme) =>
+  StyleSheet.create({
   container: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     flexDirection: 'row',

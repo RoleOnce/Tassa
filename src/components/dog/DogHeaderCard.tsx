@@ -1,11 +1,12 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GROUP_LABELS, SIZE_INFO, findBreed } from '../../data/breeds';
-import { accentColor, colors, radius, shadow, spacing } from '../../theme';
+import { accentColor, radius, spacing, type Theme } from '../../theme';
 import { BREED_MIXED, BREED_OTHER, type DogProfile } from '../../types/dog';
 import { dateKeyToTimestamp, type DogAge } from '../../utils/dogAge';
 import { formatFullDate } from '../../utils/time';
 import { DogAvatar } from './DogAvatar';
+import { useStyles } from '../../context/ThemeContext';
 
 export function breedDisplayName(dog: DogProfile): string {
   if (dog.breedId === BREED_MIXED) return dog.breedName ? `Blandras (${dog.breedName})` : 'Blandras';
@@ -14,6 +15,7 @@ export function breedDisplayName(dog: DogProfile): string {
 }
 
 function InfoRow({ label, value }: { label: string; value: string }) {
+  const styles = useStyles(makeStyles);
   return (
     <View style={styles.infoRow}>
       <Text style={styles.infoLabel}>{label}</Text>
@@ -29,6 +31,7 @@ interface Props {
 
 /** Hundens bild, namn, ålder och sparade uppgifter. */
 export function DogHeaderCard({ dog, age }: Props) {
+  const styles = useStyles(makeStyles);
   const birthTs = dateKeyToTimestamp(dog.birthDate);
   const homeTs = dateKeyToTimestamp(dog.homeDate);
 
@@ -68,7 +71,8 @@ export function DogHeaderCard({ dog, age }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.lg, ...shadow.card },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   texts: { flex: 1 },

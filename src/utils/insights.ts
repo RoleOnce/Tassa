@@ -65,6 +65,15 @@ export function buildInsights(analysis: PatternAnalysis): Insight[] {
     }
   }
 
+  const stroll = analysis.stroll;
+  if (stroll.total > 0) {
+    insights.push({
+      id: 'stroll-length',
+      type: 'stroll',
+      text: `Går ${formatDecimal(stroll.perDay)} ${timesWord(stroll.perDay)} per dag på promenad, i snitt ${formatDuration(stroll.avgMinutes * MS_PER_MINUTE)} åt gången`,
+    });
+  }
+
   if (sleep.daysWithData > 0) {
     insights.push({
       id: 'sleep-total',

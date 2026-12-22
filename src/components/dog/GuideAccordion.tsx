@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { GuideCard } from '../../data/puppyGuide';
-import { colors, radius, shadow, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
 import type { DogProfile } from '../../types/dog';
 import type { DogAge } from '../../utils/dogAge';
 import { personalizeCard } from '../../utils/guide';
 import { GuideBody } from './GuideBody';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 interface Props {
   cards: GuideCard[];
@@ -18,6 +19,8 @@ interface Props {
 
 /** Lista över alla veckor/månader som man kan fälla ut. */
 export function GuideAccordion({ cards, currentIndex, dog, age }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
@@ -58,7 +61,8 @@ export function GuideAccordion({ cards, currentIndex, dog, age }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
   list: { gap: spacing.sm },
   item: { backgroundColor: colors.surface, borderRadius: radius.md, ...shadow.card },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },

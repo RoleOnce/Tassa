@@ -1,4 +1,4 @@
-import type { DogEvent, EventType } from '../types';
+import type { DogEvent, EventType, TimerType } from '../types';
 import {
   MINUTES_PER_DAY,
   MS_PER_MINUTE,
@@ -15,7 +15,7 @@ export const NAP_MAX_MINUTES = 240;
 const CLUSTER_GAP_MINUTES = 120;
 const MAX_TYPICAL_TIMES = 6;
 
-export type PointCategory = Exclude<EventType, 'sleep'>;
+export type PointCategory = Exclude<EventType, TimerType>;
 export const POINT_CATEGORIES: PointCategory[] = ['meal', 'walk', 'poop'];
 
 // ---------- Typer ----------
@@ -62,10 +62,21 @@ export interface SleepStats {
   weekly: DayValue[];
 }
 
+/** Promenader: som övriga kategorier, plus längd. */
+export interface StrollStats extends CategoryStats {
+  /** Genomsnittlig längd på en promenad, minuter. */
+  avgMinutes: number;
+  /** Genomsnittlig tid ute per dag, minuter. */
+  minutesPerDay: number;
+  /** Total promenadtid per dag (minuter), senaste 7 dagarna. */
+  weeklyMinutes: DayValue[];
+}
+
 export interface PatternAnalysis {
   hasData: boolean;
   trackedDayCount: number;
   categories: Record<PointCategory, CategoryStats>;
+  stroll: StrollStats;
   sleep: SleepStats;
 }
 
@@ -148,7 +159,7 @@ function lastDays(now: number, count: number): { key: string; label: string }[] 
 
 export function computeCategoryStats(
   events: DogEvent[],
-  type: PointCategory,
+  type: PointCategory | 'stroll',
   trackedDays: Set<string>,
   now: number,
 ): CategoryStats {
@@ -170,6 +181,39 @@ export function computeCategoryStats(
     typicalTimes: clusterTimesOfDay(analyzed.map((e) => minutesOfDay(e.timestamp))),
     hourHistogram,
     weekly: lastDays(now, 7).map((d) => ({ ...d, value: countByDay.get(d.key) ?? 0 })),
+  };
+}
+
+// ---------- Promenader ----------
+
+function validStrolls(events: DogEvent[]): DogEvent[] {
+  return events.filter(
+    (e) => e.type === 'stroll' && e.endTimestamp !== undefined && e.endTimestamp > e.timestamp,
+  );
+}
+
+/** Promenadtid (minuter) per kalenderdag, räknat på dagen promenaden startade. */
+function strollMinutesByDay(events: DogEvent[]): Map<string, number> {
+  const perDay = new Map<string, number>();
+  for (const e of validStrolls(events)) {
+    const key = dayKey(e.timestamp);
+    perDay.set(key, (perDay.get(key) ?? 0) + ((e.endTimestamp as number) - e.timestamp) / MS_PER_MINUTE);
+  }
+  return perDay;
+}
+
+export function computeStrollStats(events: DogEvent[], trackedDays: Set<string>, now: number): StrollStats {
+  const strolls = validStrolls(events);
+  const base = computeCategoryStats(strolls, 'stroll', trackedDays, now);
+  const analyzed = strolls.filter((e) => trackedDays.has(dayKey(e.timestamp)));
+  let totalMinutes = 0;
+  for (const e of analyzed) totalMinutes += ((e.endTimestamp as number) - e.timestamp) / MS_PER_MINUTE;
+  const byDay = strollMinutesByDay(events);
+  return {
+    ...base,
+    avgMinutes: analyzed.length > 0 ? totalMinutes / analyzed.length : 0,
+    minutesPerDay: trackedDays.size > 0 ? totalMinutes / trackedDays.size : 0,
+    weeklyMinutes: lastDays(now, 7).map((d) => ({ ...d, value: byDay.get(d.key) ?? 0 })),
   };
 }
 
@@ -324,6 +368,7 @@ export function analyzePatterns(events: DogEvent[], now: number = Date.now()): P
       walk: computeCategoryStats(events, 'walk', trackedDays, now),
       poop: computeCategoryStats(events, 'poop', trackedDays, now),
     },
+    stroll: computeStrollStats(events, trackedDays, now),
     sleep: computeSleepStats(events, trackedDays, now),
   };
 }

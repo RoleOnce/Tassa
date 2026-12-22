@@ -3,10 +3,12 @@ import {
   GUIDE_CARDS,
   SIZE_NOTES,
   findCard,
+  itemsForSize,
   type GroupKey,
   type GuideCard,
 } from '../data/puppyGuide';
 import { GROUP_LABELS, SIZE_INFO } from '../data/breeds';
+import { STORIES, type Story } from '../data/puppyStories';
 import type { DogProfile } from '../types/dog';
 import {
   getCurrentCardId,
@@ -27,6 +29,8 @@ export interface PersonalizedCard {
   /** "Tassa är nu 8 veckor!" */
   heading: string;
   intro: string;
+  /** Berättande text om vad som händer och vad man kan förvänta sig, med rubriker. */
+  story?: Story;
   development: string[];
   think: string[];
   health: string[];
@@ -48,16 +52,20 @@ export function phaseForCard(card: GuideCard): GuidePhase {
 export function personalizeCard(card: GuideCard, dog: DogProfile, age: DogAge): PersonalizedCard {
   const phase = phaseForCard(card);
   const f = (text: string) => fillName(text, dog.name);
+  const story = STORIES[card.id];
   const groupNote = dog.group !== 'other' ? GROUP_NOTES[dog.group as GroupKey]?.[phase] : undefined;
 
   return {
     card,
     heading: card.id === 'before' ? `${dog.name} är ${age.label} gammal` : `${dog.name} är nu ${age.label}!`,
     intro: f(card.intro),
-    development: card.development.map(f),
-    think: card.think.map(f),
-    health: card.health.map(f),
-    training: card.training.map(f),
+    story: story
+      ? { lead: f(story.lead), sections: story.sections.map((x) => ({ heading: f(x.heading), text: f(x.text) })) }
+      : undefined,
+    development: itemsForSize(card.development, dog.size).map(f),
+    think: itemsForSize(card.think, dog.size).map(f),
+    health: itemsForSize(card.health, dog.size).map(f),
+    training: itemsForSize(card.training, dog.size).map(f),
     sizeTitle: `${SIZE_INFO[dog.size].label} ras`,
     sizeNote: f(SIZE_NOTES[dog.size][phase]),
     groupTitle: groupNote ? GROUP_LABELS[dog.group] : undefined,

@@ -13,11 +13,12 @@ export interface EventMeta {
   tint: string;
 }
 
-export const EVENT_TYPES: EventType[] = ['walk', 'poop', 'meal', 'sleep'];
+export const EVENT_TYPES: EventType[] = ['walk', 'poop', 'meal', 'stroll', 'sleep'];
 
 export const EVENT_META: Record<EventType, EventMeta> = {
   walk: { label: 'Rastning', icon: 'walk', color: '#3FA37A', tint: '#E6F4EE' },
   poop: { label: 'Bajsat', icon: 'emoticon-poop', color: '#A8744A', tint: '#F4EBE3' },
   meal: { label: 'Mat', icon: 'bone', color: '#E8922F', tint: '#FCEFDF' },
+  stroll: { label: 'Promenad', icon: 'map-marker-path', color: '#2B8FA8', tint: '#E1F1F5' },
   sleep: { label: 'Sovit', icon: 'sleep', color: '#6671D9', tint: '#E9EBFB' },
 };

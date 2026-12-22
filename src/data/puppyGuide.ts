@@ -15,10 +15,28 @@ export interface GuideCard {
   period: string;
   theme: string;
   intro: string;
-  development: string[];
-  think: string[];
-  health: string[];
-  training: string[];
+  development: Item[];
+  think: Item[];
+  health: Item[];
+  training: Item[];
+}
+
+/** En punkt som bara gäller vissa storleksgrupper. Vanliga strängar gäller alla hundar. */
+export type Item = string | { text: string; sizes: SizeGroup[] };
+
+/** Markerar en punkt som bara ska visas för vissa storleksgrupper. */
+export function sized(sizes: SizeGroup[], text: string): Item {
+  return { text, sizes };
+}
+
+/** Behåller de punkter som gäller för storleksgruppen, som vanlig text. */
+export function itemsForSize(items: Item[], size: SizeGroup): string[] {
+  const out: string[] = [];
+  for (const item of items) {
+    if (typeof item === 'string') out.push(item);
+    else if (item.sizes.includes(size)) out.push(item.text);
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -257,7 +275,8 @@ const WEEKLY: GuideCard[] = [
       'Håll promenaderna lugna. Undvik upprepade hopp och trappor medan valpen växer – vänta med trappor tills koordinationen är bättre.',
     ],
     health: [
-      'Stora raser behöver valpfoder för stora raser. Det är anpassat efter deras tillväxt, särskilt mängden kalcium.',
+      sized(['large', 'giant'], 'Stora raser behöver valpfoder för stora raser. Det är anpassat efter deras tillväxt, särskilt mängden kalcium.'),
+      sized(['small', 'medium'], 'Välj ett fullvärdigt valpfoder och mät portionerna – extra kalorier och godis gör att valpen lätt blir för rund, vilket belastar lederna.'),
     ],
     training: [
       'Fortsätt med korta pass. Lek är träning – och de första månaderna bör mest vara lek (SKK).',
@@ -357,7 +376,7 @@ const WEEKLY: GuideCard[] = [
       'Cykla inte med valpen och undvik löprundor medan den växer.',
     ],
     health: [
-      'Stora raser: undvik hård motion direkt före eller efter måltid – det kan öka risken för uppsvälldhet (magvridning).',
+      sized(['large', 'giant'], 'Undvik hård motion direkt före eller efter måltid – det kan öka risken för uppsvälldhet (magvridning) hos stora raser.'),
     ],
     training: [
       'Träna kort och lugnt – nosarbete är bra aktivering som inte belastar kroppen.',
@@ -418,7 +437,8 @@ const WEEKLY: GuideCard[] = [
       'Inför tonårstiden: förbered dig på att träningen kan kännas som ett steg tillbaka ibland.',
     ],
     health: [
-      'Små och medelstora raser närmar sig sin fulla storlek. Stora raser växer fortfarande länge.',
+      sized(['small', 'medium'], '{name} närmar sig sin fulla storlek.'),
+      sized(['large', 'giant'], 'Stora raser växer fortfarande länge.'),
     ],
     training: [
       'Fortsätt träna ofta, korta pass med fokus på det som är viktigt i vardagen.',
@@ -434,12 +454,15 @@ const MONTHLY: GuideCard[] = [
     intro:
       '{name} är nu 6 månader. Valpen har kommit långt, och en ny fas börjar: tonåren. De flesta tänder är nu på plats och rumsrenheten sitter oftast bättre.',
     development: [
-      'Små raser är nu nära sin fulla storlek, medan stora och jättestora raser har lång tid kvar att växa.',
+      sized(['small'], '{name} är nu nära sin fulla storlek.'),
+      sized(['medium'], '{name} har ungefär halva växtperioden kvar.'),
+      sized(['large', 'giant'], 'Stora och jättestora raser har lång tid kvar att växa.'),
       'Tonårstiden kan börja: mer självständighet, ibland sämre lyssnande.',
     ],
     think: [
       'Fortsätt träna – tonåringar behöver tydlighet och tålamod, inte strängare tag.',
-      'Valpfoder ges oftast tills hunden är fullvuxen. Stora raser bör ha valpfoder för stora raser tills de vuxit klart.',
+      sized(['small', 'medium'], 'Valpfoder ges oftast tills hunden är fullvuxen.'),
+      sized(['large', 'giant'], 'Valpfoder för stora raser ges tills hunden vuxit klart.'),
     ],
     health: [
       'Prata med veterinären om du funderar på kastration eller sterilisering – vilken tidpunkt som är lämplig beror på ras, storlek och kön.',
@@ -483,7 +506,8 @@ const MONTHLY: GuideCard[] = [
       'Håll motion varierad: promenader, nosarbete och lek utan upprepade hopp.',
     ],
     health: [
-      'Små och medelstora raser närmar sig full storlek. Fråga veterinären om foderbyte och portioner.',
+      sized(['small'], 'Små raser närmar sig full storlek. Fråga veterinären om foderbyte och portioner.'),
+      sized(['medium'], 'Medelstora raser närmar sig full storlek. Fråga veterinären om foderbyte och portioner.'),
     ],
     training: [
       'Fortsätt belöna när {name} gör rätt. Kortare pass men fler gånger per dag fungerar ofta bra.',
@@ -499,7 +523,7 @@ const MONTHLY: GuideCard[] = [
       'Mentalt mognar hundar långsammare än fysiskt. Många blir riktigt stabila först vid 2–3 års ålder.',
     ],
     think: [
-      'Bygg upp motionen gradvis. Stora raser bör vänta med löpning, cykling och hoppande tills tillväxtzonerna slutit sig (ungefär 14–18 månader, enligt AKC).',
+      sized(['large', 'giant'], 'Bygg upp motionen gradvis. Stora raser bör vänta med löpning, cykling och hoppande tills tillväxtzonerna slutit sig (ungefär 14–18 månader, enligt AKC).'),
       'Kort och bra är bättre än långt och slitigt.',
     ],
     health: [
@@ -516,14 +540,16 @@ const MONTHLY: GuideCard[] = [
     intro:
       '{name} är nu 10 månader. Många hundar blir nu lite stabilare igen, men det kan komma bakslag.',
     development: [
-      'Små raser är nu oftast fullvuxna eller nästan fullvuxna (ca 6–10 månader). Medelstora raser växer färdigt vid cirka 12 månader.',
+      sized(['small'], 'Små raser är nu oftast fullvuxna eller nästan fullvuxna (ca 6–10 månader).'),
+      sized(['medium'], 'Medelstora raser växer färdigt vid cirka 12 månader.'),
+      sized(['large', 'giant'], 'Stora raser växer fortfarande – ofta till 15–18 månader, jättestora till ungefär 24.'),
     ],
     think: [
       'Behåll rutinerna. Stabilitet gör tonårstiden lättare för både dig och hunden.',
       'Fortsätt belöna – belöningar fungerar även för vuxna hundar.',
     ],
     health: [
-      'Små raser: fråga veterinären när det är dags att byta till vuxenfoder. Man byter när hunden är fullvuxen (Royal Canin).',
+      sized(['small'], 'Fråga veterinären när det är dags att byta till vuxenfoder. Man byter när hunden är fullvuxen (Royal Canin).'),
     ],
     training: [
       'Prova nya saker som kan ge både nytta och glädje – hundkurser eller aktiviteter som passar rasen.',
@@ -536,7 +562,8 @@ const MONTHLY: GuideCard[] = [
     intro:
       '{name} är nu 11 månader. Det är snart ett år, och en bra tid att sammanfatta året och planera framåt.',
     development: [
-      'Det mesta av tillväxten är klar för små och medelstora raser. Större raser växer fortfarande.',
+      sized(['small', 'medium'], 'Det mesta av tillväxten är klar.'),
+      sized(['large', 'giant'], 'Större raser växer fortfarande.'),
     ],
     think: [
       'Planera in veterinärbesöket runt ettårsdagen – det blir vaccination (SKK) och en kontroll av vikt, tänder och leder.',
@@ -556,10 +583,12 @@ const MONTHLY: GuideCard[] = [
     intro:
       '{name} har fyllt ett år! Valptiden är över, men mognaden pågår – många hundar blir mentalt vuxna först vid 2–3 års ålder.',
     development: [
-      'Små och medelstora raser är oftast fullvuxna. Stora raser växer ofta till 15–18 månader, ibland längre, och jättestora raser upp till ungefär 24 månader.',
+      sized(['small', 'medium'], 'Små och medelstora raser är oftast fullvuxna.'),
+      sized(['large', 'giant'], 'Stora raser växer ofta till 15–18 månader, ibland längre, och jättestora raser upp till ungefär 24 månader.'),
     ],
     think: [
-      'Byt till vuxenfoder när hunden är fullvuxen. Stora raser behåller valpfoder för stora raser tills de vuxit klart.',
+      sized(['small', 'medium'], 'Byt till vuxenfoder när hunden är fullvuxen.'),
+      sized(['large', 'giant'], 'Stora raser behåller valpfoder för stora raser tills de vuxit klart.'),
       'Hunden behöver fortfarande aktivering och träning – nu på en mer vuxen nivå.',
     ],
     health: [

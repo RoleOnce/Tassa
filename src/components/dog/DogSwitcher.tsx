@@ -3,9 +3,10 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useDog } from '../../context/DogContext';
 import { useEvents } from '../../context/EventsContext';
-import { accentColor, colors, radius, shadow, spacing } from '../../theme';
+import { accentColor, radius, spacing, type Theme } from '../../theme';
 import { DogAvatar } from './DogAvatar';
 import { DogFormModal } from './DogFormModal';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 interface Props {
   /** Visa även med bara en hund (på Hund-fliken, så att man kan lägga till fler). */
@@ -17,8 +18,10 @@ interface Props {
  * Visar en måne på hundar som sover just nu och en "Lägg till"-knapp för fler hundar.
  */
 export function DogSwitcher({ alwaysShow = false }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const { dogs, selectedDog, selectDog, addDog } = useDog();
-  const { sleepingDogIds } = useEvents();
+  const { sleepingDogIds, strollingDogIds } = useEvents();
   const [adding, setAdding] = useState(false);
 
   if (dogs.length === 0 || (dogs.length < 2 && !alwaysShow)) return null;
@@ -35,13 +38,14 @@ export function DogSwitcher({ alwaysShow = false }: Props) {
           const selected = dog.id === selectedDog?.id;
           const accent = accentColor(dog.accent);
           const sleeping = sleepingDogIds.includes(dog.id);
+          const strolling = strollingDogIds.includes(dog.id);
           return (
             <Pressable
               key={dog.id}
               onPress={() => selectDog(dog.id)}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
-              accessibilityLabel={`${dog.name}${sleeping ? ', sover' : ''}`}
+              accessibilityLabel={`${dog.name}${sleeping ? ', sover' : ''}${strolling ? ', är på promenad' : ''}`}
               style={[styles.chip, selected ? { backgroundColor: accent } : styles.chipIdle]}
             >
               <View style={[styles.avatarRing, selected && styles.avatarRingSelected]}>
@@ -50,6 +54,9 @@ export function DogSwitcher({ alwaysShow = false }: Props) {
               <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
                 {dog.name}
               </Text>
+              {strolling ? (
+                <MaterialCommunityIcons name="map-marker-path" size={16} color={selected ? '#FFFFFF' : accent} />
+              ) : null}
               {sleeping ? (
                 <MaterialCommunityIcons name="sleep" size={16} color={selected ? '#FFFFFF' : accent} />
               ) : null}
@@ -81,7 +88,8 @@ export function DogSwitcher({ alwaysShow = false }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
   row: { paddingHorizontal: spacing.xl, paddingVertical: spacing.sm, gap: spacing.sm },
   chip: {
     flexDirection: 'row',

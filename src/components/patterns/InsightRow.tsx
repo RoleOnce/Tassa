@@ -2,14 +2,17 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { EVENT_META } from '../../constants/eventMeta';
-import { colors, radius, shadow, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
 import type { Insight } from '../../utils/insights';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 export function InsightRow({ insight }: { insight: Insight }) {
+  const styles = useStyles(makeStyles);
+  const { tint } = useTheme();
   const meta = EVENT_META[insight.type];
   return (
     <View style={styles.row}>
-      <View style={[styles.iconCircle, { backgroundColor: meta.tint }]}>
+      <View style={[styles.iconCircle, { backgroundColor: tint(meta) }]}>
         <MaterialCommunityIcons name={meta.icon} size={20} color={meta.color} />
       </View>
       <Text style={styles.text}>{insight.text}</Text>
@@ -17,7 +20,8 @@ export function InsightRow({ insight }: { insight: Insight }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors, shadow }: Theme) =>
+  StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',

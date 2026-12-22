@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '../../theme';
+import { useStyles } from '../../context/ThemeContext';
+import type { Theme } from '../../theme';
 
 export interface DayBarItem {
   key: string;
@@ -20,6 +21,7 @@ const BAR_AREA_HEIGHT = 72;
 
 /** Stapeldiagram med en stapel per dag. Sista stapeln (idag) markeras. */
 export function DayBars({ items, color, tint }: Props) {
+  const styles = useStyles(makeStyles);
   const max = Math.max(...items.map((i) => i.value), 0);
   return (
     <View style={styles.container}>
@@ -41,7 +43,8 @@ export function DayBars({ items, color, tint }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   container: { flexDirection: 'row', gap: 6 },
   column: { flex: 1, alignItems: 'stretch' },
   value: { fontSize: 11, fontWeight: '600', color: colors.text, textAlign: 'center', marginBottom: 4 },

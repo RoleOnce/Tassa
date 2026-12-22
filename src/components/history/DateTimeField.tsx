@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { colors, radius, spacing } from '../../theme';
+import { radius, spacing, type Theme } from '../../theme';
 import { addDays, formatRelativeDate, pad2, setTimeOfDay } from '../../utils/time';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 interface Props {
   label: string;
@@ -18,6 +19,8 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
  * skrivs in direkt. Fungerar likadant på iOS och Android.
  */
 export function DateTimeField({ label, value, onChange }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
   const date = new Date(value);
   const [hourText, setHourText] = useState(pad2(date.getHours()));
   const [minuteText, setMinuteText] = useState(pad2(date.getMinutes()));
@@ -100,7 +103,8 @@ export function DateTimeField({ label, value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = ({ colors }: Theme) =>
+  StyleSheet.create({
   container: { gap: spacing.sm },
   label: { fontSize: 13, fontWeight: '600', color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.6 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
