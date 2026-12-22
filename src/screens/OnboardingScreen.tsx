@@ -6,15 +6,14 @@ import { Button } from '../components/common/Button';
 import { ScreenContainer } from '../components/common/ScreenContainer';
 import { DogFormModal } from '../components/dog/DogFormModal';
 import type { IconName } from '../constants/eventMeta';
-import { EVENT_META } from '../constants/eventMeta';
+import type { EventType } from '../types';
 import { useDog } from '../context/DogContext';
 import { spacing, type Theme } from '../theme';
 import { useStyles, useTheme } from '../context/ThemeContext';
 
 interface Page {
   icon: IconName;
-  color: string;
-  tint: string;
+  type: EventType;
   title: string;
   text: string;
 }
@@ -22,29 +21,25 @@ interface Page {
 const PAGES: Page[] = [
   {
     icon: 'paw',
-    color: EVENT_META.walk.color,
-    tint: EVENT_META.walk.tint,
+    type: 'walk',
     title: 'Välkommen till Tassa',
     text: 'Håll koll på hundens dag – enkelt, snabbt och på ett ställe.',
   },
   {
     icon: 'gesture-tap',
-    color: EVENT_META.meal.color,
-    tint: EVENT_META.meal.tint,
+    type: 'meal',
     title: 'Logga med ett tryck',
     text: 'Rastning, bajs, mat och sömn sparas med ett enda tryck, och promenader mäts med en timer. Glömde du? Lägg till i efterhand.',
   },
   {
     icon: 'chart-line',
-    color: EVENT_META.sleep.color,
-    tint: EVENT_META.sleep.tint,
+    type: 'sleep',
     title: 'Se mönster och få valpråd',
     text: 'Tassa visar hundens rutiner och ger veckovis valpinformation, anpassad efter ålder och ras.',
   },
   {
     icon: 'dog',
-    color: EVENT_META.poop.color,
-    tint: EVENT_META.poop.tint,
+    type: 'poop',
     title: 'Registrera din hund',
     text: 'Det tar en minut. Har du flera hundar kan du lägga till alla och växla mellan dem med ett tryck.',
   },
@@ -55,7 +50,7 @@ const LAST = PAGES.length - 1;
 /** Snabb introduktion för nya användare, avslutad med att registrera hunden. */
 export function OnboardingScreen() {
   const styles = useStyles(makeStyles);
-  const { tint } = useTheme();
+  const { tint, eventMeta } = useTheme();
   const { addDog, completeOnboarding } = useDog();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -95,15 +90,18 @@ export function OnboardingScreen() {
         }
         style={styles.pager}
       >
-        {PAGES.map((p) => (
+        {PAGES.map((p) => {
+          const meta = eventMeta[p.type];
+          return (
           <View key={p.title} style={[styles.page, { width }]}>
-            <View style={[styles.iconCircle, { backgroundColor: tint({ color: p.color, tint: p.tint }) }]}>
-              <MaterialCommunityIcons name={p.icon} size={72} color={p.color} />
+            <View style={[styles.iconCircle, { backgroundColor: tint(meta) }]}>
+              <MaterialCommunityIcons name={p.icon} size={72} color={meta.color} />
             </View>
             <Text style={styles.title}>{p.title}</Text>
             <Text style={styles.text}>{p.text}</Text>
           </View>
-        ))}
+          );
+        })}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.lg }]}>

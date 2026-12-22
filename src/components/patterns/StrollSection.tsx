@@ -1,6 +1,5 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { EVENT_META } from '../../constants/eventMeta';
 import { useStyles, useTheme } from '../../context/ThemeContext';
 import { spacing, type Theme } from '../../theme';
 import type { StrollStats } from '../../utils/analytics';
@@ -19,8 +18,8 @@ const durationText = (minutes: number): string =>
 /** Analys för promenader: hur ofta, hur länge och när på dagen. */
 export function StrollSection({ stats }: { stats: StrollStats }) {
   const styles = useStyles(makeStyles);
-  const { tint } = useTheme();
-  const meta = EVENT_META.stroll;
+  const { tint, eventMeta } = useTheme();
+  const meta = eventMeta.stroll;
   const hasData = stats.total > 0;
   return (
     <SectionCard title="Promenader" icon={meta.icon} color={meta.color} tint={tint(meta)}>

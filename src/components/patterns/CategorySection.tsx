@@ -1,6 +1,5 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { EVENT_META } from '../../constants/eventMeta';
 import { DayBars } from '../charts/DayBars';
 import { HourHistogram } from '../charts/HourHistogram';
 import { spacing, type Theme } from '../../theme';
@@ -21,8 +20,8 @@ interface Props {
 /** Analys för mat, rastning eller bajs. */
 export function CategorySection({ type, stats }: Props) {
   const styles = useStyles(makeStyles);
-  const { tint } = useTheme();
-  const meta = EVENT_META[type];
+  const { tint, eventMeta } = useTheme();
+  const meta = eventMeta[type];
   return (
     <SectionCard title={meta.label} icon={meta.icon} color={meta.color} tint={tint(meta)}>
       <View style={styles.tiles}>

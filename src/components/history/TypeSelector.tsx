@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { EVENT_META, EVENT_TYPES } from '../../constants/eventMeta';
+import { EVENT_TYPES } from '../../constants/eventMeta';
 import { radius, spacing, type Theme } from '../../theme';
 import type { EventType } from '../../types';
 import { useStyles, useTheme } from '../../context/ThemeContext';
@@ -13,11 +13,11 @@ interface Props {
 
 export function TypeSelector({ value, onChange }: Props) {
   const styles = useStyles(makeStyles);
-  const { tint } = useTheme();
+  const { tint, eventMeta } = useTheme();
   return (
     <View style={styles.container}>
       {EVENT_TYPES.map((type) => {
-        const meta = EVENT_META[type];
+        const meta = eventMeta[type];
         const selected = type === value;
         return (
           <Pressable

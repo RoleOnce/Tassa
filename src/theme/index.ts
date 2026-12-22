@@ -1,4 +1,7 @@
 /** Färgpalett. `inverse` är textfärgen ovanpå en yta som är färgad med `text` (t.ex. primärknappar). */
+import { EVENT_META, EVENT_META_DARK, type EventMeta } from '../constants/eventMeta';
+import type { EventType } from '../types';
+
 export interface Palette {
   background: string;
   surface: string;
@@ -73,6 +76,8 @@ function makeShadow(isDark: boolean) {
 /** Allt som beror på ljust/mörkt läge. Hämtas med `useTheme()`. */
 export interface Theme {
   isDark: boolean;
+  /** Etikett, ikon och färg per händelsetyp, med färger anpassade till läget. */
+  eventMeta: Record<EventType, EventMeta>;
   colors: Palette;
   typography: ReturnType<typeof makeTypography>;
   shadow: ReturnType<typeof makeShadow>;
@@ -84,6 +89,7 @@ export function buildTheme(isDark: boolean): Theme {
   const colors = isDark ? darkColors : lightColors;
   return {
     isDark,
+    eventMeta: isDark ? EVENT_META_DARK : EVENT_META,
     colors,
     typography: makeTypography(colors),
     shadow: makeShadow(isDark),

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { EVENT_META } from '../../constants/eventMeta';
 import { radius, spacing, type Theme } from '../../theme';
 import type { EventType } from '../../types';
 import { useStyles, useTheme } from '../../context/ThemeContext';
@@ -20,8 +19,8 @@ interface Props {
 
 export function ActionButton({ type, label, subtitle, active = false, wide = false, onPress }: Props) {
   const styles = useStyles(makeStyles);
-  const { tint } = useTheme();
-  const meta = EVENT_META[type];
+  const { tint, eventMeta } = useTheme();
+  const meta = eventMeta[type];
   const text = label ?? meta.label;
   return (
     <Pressable

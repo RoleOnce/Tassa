@@ -1,13 +1,11 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { EVENT_META } from '../../constants/eventMeta';
 import { DayBars } from '../charts/DayBars';
 import { HourHistogram } from '../charts/HourHistogram';
 import { spacing, type Theme } from '../../theme';
-import type { SleepStats } from '../../utils/analytics';
+import type { HourWindow, SleepStats } from '../../utils/analytics';
 import { formatDecimal } from '../../utils/format';
-import { windowText } from '../../utils/insights';
-import { MS_PER_MINUTE, formatDuration } from '../../utils/time';
+import { MS_PER_MINUTE, formatDuration, pad2 } from '../../utils/time';
 import { Chips } from './Chips';
 import { SectionCard } from './SectionCard';
 import { StatTile } from './StatTile';
@@ -17,10 +15,12 @@ import { useStyles, useTheme } from '../../context/ThemeContext';
 const hoursText = (minutes: number): string => `${formatDecimal(minutes / 60)} h`;
 
 /** Analys för sömn: total sömn per dygn, tupplurar och vanliga tidsfönster. */
+const windowText = (w: HourWindow): string => `${pad2(w.startHour)}:00–${pad2(w.endHour)}:00`;
+
 export function SleepSection({ stats }: { stats: SleepStats }) {
   const styles = useStyles(makeStyles);
-  const { tint } = useTheme();
-  const meta = EVENT_META.sleep;
+  const { tint, eventMeta } = useTheme();
+  const meta = eventMeta.sleep;
   return (
     <SectionCard title="Sömn" icon={meta.icon} color={meta.color} tint={tint(meta)}>
       <View style={styles.tiles}>

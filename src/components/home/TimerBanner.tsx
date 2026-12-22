@@ -1,6 +1,5 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { EVENT_META } from '../../constants/eventMeta';
 import { useStyles, useTheme } from '../../context/ThemeContext';
 import { radius, spacing, type Theme } from '../../theme';
 import type { TimerType } from '../../types';
@@ -21,8 +20,8 @@ const TEXT: Record<TimerType, { status: string; cancel: string }> = {
 /** Statusrad som visar att en timer (sömn eller promenad) är igång. */
 export function TimerBanner({ type, startedAt, onCancel }: Props) {
   const styles = useStyles(makeStyles);
-  const { tint } = useTheme();
-  const meta = EVENT_META[type];
+  const { tint, eventMeta } = useTheme();
+  const meta = eventMeta[type];
   return (
     <View style={[styles.container, { backgroundColor: tint(meta) }]}>
       <PulsingDot color={meta.color} />

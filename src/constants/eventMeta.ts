@@ -22,3 +22,16 @@ export const EVENT_META: Record<EventType, EventMeta> = {
   stroll: { label: 'Promenad', icon: 'map-marker-path', color: '#2B8FA8', tint: '#E1F1F5' },
   sleep: { label: 'Sovit', icon: 'sleep', color: '#6671D9', tint: '#E9EBFB' },
 };
+
+/** Ljusare, mer åtskilda färger för mörkt läge (de ljusa färgerna smälter ihop mot mörk bakgrund). */
+const DARK_COLORS: Record<EventType, string> = {
+  walk: '#6FD08C',
+  poop: '#D9776A',
+  meal: '#F2C94C',
+  stroll: '#3CC4E0',
+  sleep: '#9AA3FF',
+};
+
+export const EVENT_META_DARK: Record<EventType, EventMeta> = Object.fromEntries(
+  (Object.keys(EVENT_META) as EventType[]).map((type) => [type, { ...EVENT_META[type], color: DARK_COLORS[type] }]),
+) as Record<EventType, EventMeta>;

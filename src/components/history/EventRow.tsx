@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { EVENT_META } from '../../constants/eventMeta';
 import { useStyles, useTheme } from '../../context/ThemeContext';
 import { radius, spacing, type Theme } from '../../theme';
 import { isTimerType, type DogEvent } from '../../types';
@@ -14,8 +13,8 @@ interface Props {
 
 export function EventRow({ event, onPress }: Props) {
   const styles = useStyles(makeStyles);
-  const { colors, tint } = useTheme();
-  const meta = EVENT_META[event.type];
+  const { colors, tint, eventMeta } = useTheme();
+  const meta = eventMeta[event.type];
   const end = isTimerType(event.type) ? event.endTimestamp : undefined;
   const note = event.note?.trim();
 
